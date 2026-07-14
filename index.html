@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence Cards · Soporte a la decisión — CM temprano HR+, HER2−</title>
+<style>
+  :root{
+    --navy:#1f3a5f; --navy2:#2c3e50; --bg:#f5f7fa; --card:#ffffff; --line:#d8dee8;
+    --text:#1a202c; --muted:#4a5568; --hint:#5e6b80;
+    /* Paleta segura para daltonismo (azul / naranja en lugar de rojo / verde) */
+    --event:#b34700;        /* recae — naranja oscuro, distinguible en deuteranopía */
+    --eventbg:#fbede2;
+    --benefit:#1f6feb;      /* beneficio de abemaciclib — azul */
+    --benefitbg:#e8f0fe;
+    --free:#0b6e4f;         /* libre de recaída — verde-azulado oscuro (alto contraste) */
+    --freebg:#e3f2ec;
+    /* Categorías de decisión */
+    --catA:#0b6e4f; --catAbg:#e3f2ec;
+    --catB:#7a6000; --catBbg:#fbf3d6;
+    --catC:#475569; --catCbg:#e9edf2;
+    --info:#1f6feb; --infobg:#e8f0fe; --neutral:#475569; --neutralbg:#e9edf2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55}
+  header{background:var(--navy);color:#fff;padding:16px 22px}
+  header h1{margin:0;font-size:20px;font-weight:600}
+  header p{margin:3px 0 0;font-size:13.5px;opacity:.9}
+  .disclaimer{background:#fff8e1;border-bottom:1px solid #e6cf7a;color:#5a4a00;font-size:13.5px;padding:10px 22px}
+  .toolbar{max-width:1100px;margin:0 auto;padding:10px 22px 0;display:flex;justify-content:flex-end;gap:8px}
+  .btn{font-size:13px;font-weight:600;color:var(--navy);background:#fff;border:1px solid var(--navy);border-radius:8px;padding:7px 14px;cursor:pointer}
+  .btn:hover{background:var(--navy);color:#fff}
+  .wrap{max-width:1100px;margin:0 auto;padding:14px 22px 40px;display:grid;grid-template-columns:340px 1fr;gap:20px}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .grp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .grp.calc{border-left:4px solid var(--navy)}
+  .grp.ctx{border-left:4px solid var(--neutral)}
+  .grp.scope{border-left:4px solid var(--info)}
+  .grp.view{border-left:4px solid var(--catB)}
+  .grp h2{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--navy);margin:0 0 2px}
+  .grp .cap{font-size:12px;color:var(--hint);margin:0 0 10px}
+  label.fld{font-size:13px;color:var(--muted);display:block;margin:0 0 4px;font-weight:500}
+  select{width:100%;padding:9px 10px;border:1px solid #aab4c4;border-radius:8px;font-size:14.5px;background:#fff;margin-bottom:10px;color:var(--text)}
+  select:focus,.btn:focus,.toggle button:focus{outline:3px solid #1f6feb;outline-offset:1px}
+  .ck{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+  .ck input{margin-top:4px;width:16px;height:16px}
+  .derived{background:var(--neutralbg);border-radius:8px;padding:8px 10px;font-size:13.5px;margin-bottom:4px}
+  .derived b{color:var(--navy2)}
+  .chip{display:inline-block;font-size:12.5px;font-weight:600;background:var(--infobg);color:#155ec4;border:1px solid #155ec4;border-radius:999px;padding:3px 11px;margin:2px 4px 2px 0}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .sec{margin-bottom:18px}
+  .sec h3{font-size:15px;color:var(--navy2);margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:5px}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}
+  .kv span:first-child{color:var(--muted)}
+  .kv span:last-child{font-weight:500;text-align:right}
+  /* Banner de categoría — la conclusión, máxima jerarquía */
+  .banner{border-radius:10px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:14px;border:2px solid}
+  .pill{font-size:14px;font-weight:700;padding:5px 14px;border-radius:999px;white-space:nowrap;background:#fff}
+  .banner .catmsg{font-weight:700;font-size:16px}
+  /* Resumen ejecutivo */
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+  @media(max-width:520px){.metrics{grid-template-columns:1fr}}
+  .metric{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .metric .lab{font-size:12.5px;color:var(--muted)}
+  .metric .val{font-size:26px;font-weight:700;color:var(--navy2)}
+  .metric .sub{font-size:12px;color:var(--hint)}
+  /* Toggle de framing */
+  .toggle{display:inline-flex;border:1px solid #aab4c4;border-radius:8px;overflow:hidden;margin:2px 0 10px}
+  .toggle button{font-size:12.5px;font-weight:600;padding:6px 12px;border:0;background:#fff;color:var(--muted);cursor:pointer}
+  .toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  /* Icon array */
+  .arrgrid{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;max-width:460px;margin:6px 0}
+  .cell{aspect-ratio:1;border-radius:2px;position:relative;border:1px solid rgba(0,0,0,.12)}
+  .cell.ev::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.85) 0 1.5px,transparent 1.5px 3.5px)}
+  .cell.ben::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.9) 0.8px,transparent 1.2px);background-size:4px 4px}
+  .leg{font-size:13px;color:var(--muted);margin-top:6px}
+  .sq{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-right:3px;border:1px solid rgba(0,0,0,.15);position:relative}
+  .sq.ev{background:var(--event)} .sq.ben{background:var(--benefit)} .sq.free{background:var(--free)}
+  .barlab{font-size:13px;color:var(--muted);margin-bottom:3px;font-weight:500}
+  .barrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .bartrack{flex:1;background:#dde3ec;border-radius:5px;height:26px;overflow:hidden;display:flex;border:1px solid var(--line)}
+  .barval{width:165px;font-size:13.5px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:4px}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+  th{background:#eef2f7;font-weight:600}
+  .note{font-size:13.5px;color:var(--muted);line-height:1.6}
+  .note b{color:var(--text)}
+  .ctxbox{background:var(--neutralbg);border-radius:8px;padding:11px 13px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  ul.lim{margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  details{font-size:13.5px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  details[open]{padding-bottom:14px}
+  summary{cursor:pointer;font-weight:600;color:var(--navy2);font-size:14px}
+  .gl{display:grid;grid-template-columns:140px 1fr;gap:5px 12px;font-size:13px;margin-top:10px}
+  .gl b{color:var(--navy2)}
+  .legal{font-size:12.5px;color:var(--muted);background:#fbede2;border:1px solid #e3b89a;border-radius:8px;padding:11px 13px;margin-top:12px;line-height:1.55}
+  .foot{max-width:1100px;margin:0 auto;padding:0 22px 30px;font-size:12px;color:var(--hint)}
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0}
+  /* Impresión para historia clínica */
+  @media print{
+    body{background:#fff;font-size:12px}
+    .toolbar,.grp.view,.btn{display:none !important}
+    .wrap{display:block;max-width:100%;padding:0}
+    .panel{border:0;padding:0}
+    .grp{break-inside:avoid;border:1px solid #ccc;box-shadow:none}
+    .sec,.metric,table,.banner{break-inside:avoid}
+    details{border:0} details summary{display:none} details > *{display:block !important}
+    header{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 8px}
+    header p{opacity:1}
+    a[href]::after{content:""}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Evidence Cards · Soporte a la decisión clínica</h1>
+  <p>Cáncer de mama temprano HR+, HER2− · Intensificación adyuvante con abemaciclib · Motor v1.3 · Protocolo S4L</p>
+</header>
+<div class="disclaimer"><b>Prototipo.</b> Las cifras se aplican a grupos de pacientes con características similares en estudios clínicos; <b>no</b> son una predicción individual. La decisión se individualiza en consulta.</div>
+
+<div class="toolbar">
+  <button class="btn" type="button" onclick="window.print()">Imprimir / exportar PDF</button>
+</div>
+
+<div class="wrap">
+  <div>
+    <div class="grp calc">
+      <h2>1 · Variables que determinan el cálculo</h2>
+      <p class="cap">Estos campos cambian el resultado del motor.</p>
+      <label class="fld" for="estrato">Estado ganglionar / estrato</label>
+      <select id="estrato">
+        <option value="N1-LR">N1-LR — 1–3 ganglios, bajo riesgo</option>
+        <option value="N1-HR" selected>N1-HR — 1–3 ganglios + alto riesgo</option>
+        <option value="N2">N2 — 4–9 ganglios</option>
+        <option value="N3">N3 — ≥10 ganglios</option>
+      </select>
+      <label class="fld" for="edad">Edad</label>
+      <select id="edad"><option value="gt40">&gt;40 años</option><option value="leq40">≤40 años</option></select>
+      <label class="fld" for="nac">Quimioterapia neoadyuvante (NAC)</label>
+      <select id="nac"><option value="no">No</option><option value="si">Sí</option></select>
+    </div>
+
+    <div class="grp ctx">
+      <h2>2 · Contexto clínico</h2>
+      <p class="cap">Ayudan a reconocer el caso. NO cambian el cálculo en esta versión.</p>
+      <label class="fld" for="ki67">Ki-67</label>
+      <select id="ki67"><option value="nd">No disponible</option><option value="alto">Alto</option><option value="nolato">Bajo / no alto</option></select>
+      <label class="fld" for="meno">Estado menopáusico</label>
+      <select id="meno"><option value="nd">No especificado</option><option value="pre">Premenopáusica</option><option value="peri">Perimenopáusica</option><option value="post">Postmenopáusica</option></select>
+      <label class="fld" for="tsize">Tamaño tumoral</label>
+      <select id="tsize"><option value="nd">No especificado</option><option value="lt5">&lt;5 cm</option><option value="ge5">≥5 cm</option></select>
+      <label class="fld" for="grade">Grado histológico</label>
+      <select id="grade"><option value="nd">No especificado</option><option value="g12">G1–2</option><option value="g3">G3</option></select>
+      <div class="ck"><input type="checkbox" id="postnac"><label for="postnac" style="margin:0">Ki-67 persistentemente alto post-NAC <span style="color:var(--hint)">(si NAC = Sí)</span></label></div>
+      <div class="derived"><b>Estadio AJCC (derivado):</b> <span id="ajccder">—</span></div>
+    </div>
+
+    <div class="grp scope">
+      <h2>3 · Alcance y elegibilidad</h2>
+      <p class="cap">Fijo: define a qué pacientes aplica la herramienta.</p>
+      <span class="chip">HR+</span><span class="chip">HER2−</span><span class="chip">M0 requerido</span>
+      <div class="note" style="margin-top:6px">Solo enfermedad temprana (M0). La enfermedad metastásica (M1) queda fuera de alcance.</div>
+    </div>
+
+    <div class="grp view">
+      <h2>Visualización</h2>
+      <label class="fld" for="vista">Vista de resultados</label>
+      <select id="vista"><option value="personas">Personas (100)</option><option value="survival">Gráfico de supervivencia</option></select>
+      <label class="fld" for="framing" style="margin-top:4px">Enfoque del gráfico de personas</label>
+      <div class="toggle" id="framing" role="group" aria-label="Enfoque del icon array">
+        <button type="button" data-frame="event" aria-pressed="true">Mostrar recaídas</button>
+        <button type="button" data-frame="free" aria-pressed="false">Mostrar libres de recaída</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="out" role="region" aria-live="polite" aria-label="Resultado del soporte a la decisión"></div>
+  </div>
+</div>
+
+<div class="foot" id="footid"></div>
+
+<script>
+var REGIMEN = "Abemaciclib 150 mg c/12 h durante 2 años + terapia endocrina adyuvante, tras completar el tratamiento locorregional (esquema monarchE).";
+var ESMO = "ESMO 2024 (Loibl et al., Ann Oncol): abemaciclib 2 años + ET tras terapia locorregional, en cáncer de mama temprano estadio III o estadio II de alto riesgo [I, A; ESMO-MCBS v1.1 A; ESCAT I-A].";
+var NCCN = "NCCN Mama v2.2026: abemaciclib + ET adyuvante, categoría 1 (alto riesgo HR+, HER2−).";
+
+var DATA = {
+ "N1-LR":{ind:false, gangl:"1–3 ALN (bajo riesgo)", cohort:"No — N1 sin características de alto riesgo", ajcc:"IIA–IIB",
+   estadio:"AJCC IIA–IIB. NO corresponde al 'estadio II de alto riesgo / III' de ESMO ni a categoría 1 de NCCN.",
+   base:10, hz:"5 años", cat:"C", catTxt:"Estrategia estándar razonable (terapia endocrina sola)",
+   estab:"100% — estable", grid:"A=0 | B=0 | C=9",
+   fuenteEf:"ITT (referencia, fuera de indicación) — Rastogi 2024 (n=5.637)",
+   robEf:"RCT ITT (Rastogi 2024) — fuera de indicación; uso solo ilustrativo, no clasifica",
+   basalSrc:"P-B01 (Rugo 2025 / Tolaney)", robBasal:"Moderada–Alta (RWE: Rugo 2025 / Tolaney)",
+   refs:"E10, E18"},
+ "N1-HR":{ind:true, gangl:"1–3 ALN (alto riesgo)", cohort:"Sí — N1 + grado 3 o tumor ≥5 cm", ajcc:"IIB (alto riesgo)–IIIA",
+   estadio:"AJCC IIB de alto riesgo–IIIA. Equivale al 'estadio II de alto riesgo' de ESMO y a categoría 1 de NCCN; = monarchE Cohort 1.",
+   base:25, con:20.4, evit:4.6, rango:"3.0–6.5", nnt:21.7, nntR:"15.4–33.3", rrr:18.4, drfs:3.8, osS:86.5, osC:87.9,
+   hz:"6 años", cat:"B", catTxt:"Considerar según contexto clínico e individual", franja:false,
+   estab:"66.7% — límite", grid:"A=3 | B=6 | C=0",
+   fuenteEf:"Subgrupo nodal C1 (N1-HR) — Cortes 2026 (n=1.761)",
+   robEf:"Moderada–Alta (Cortes 2026; subgrupo C1 preespecificado, abstract peer-reviewed)",
+   basalSrc:"P-B02 (25%; Rugo 24.3%, Tolaney 26%)", robBasal:"Moderada–Alta (RWE ajustado: Rugo 2025 / Tolaney)",
+   refs:"E06, E07, E10, E17, E18"},
+ "N2":{ind:true, gangl:"4–9 ALN", cohort:"Sí — N2 (≥4 ganglios)", ajcc:"IIIA (IIIB si T4)",
+   estadio:"AJCC IIIA (IIIB si T4). Dentro del 'estadio III' de ESMO y de categoría 1 de NCCN; = monarchE Cohort 1.",
+   base:31.7, con:24.8, evit:6.9, rango:"4.5–9.0", nnt:14.5, nntR:"11.1–22.2", rrr:21.8, drfs:6.4, osS:78.9, osC:80.5,
+   hz:"6 años", cat:"A", catTxt:"Intensificación generalmente favorecida", franja:true,
+   estab:"66.7% — límite", grid:"A=6 | B=3 | C=0",
+   fuenteEf:"Subgrupo nodal C1 (N2) — Cortes 2026 (n=2.223)",
+   robEf:"Moderada–Alta (Cortes 2026; subgrupo C1 preespecificado, abstract peer-reviewed)",
+   basalSrc:"P-B08-N2 (Rugo 2025, aprox. KM)", robBasal:"Moderada–Alta (RWE ajustado: Rugo 2025)",
+   refs:"E06, E07, E16, E18"},
+ "N3":{ind:true, gangl:"≥10 ALN", cohort:"Sí — N3 (≥10 ganglios)", ajcc:"IIIC",
+   estadio:"AJCC IIIC. Dentro del 'estadio III' de ESMO y de categoría 1 de NCCN; = monarchE Cohort 1.",
+   base:40.4, con:32.3, evit:8.1, rango:"5.5–11.0", nnt:12.3, nntR:"9.1–18.2", rrr:20.0, drfs:6.8, osS:70.6, osC:73.3,
+   hz:"6 años", cat:"A", catTxt:"Intensificación generalmente favorecida", franja:false,
+   estab:"100% — estable", grid:"A=9 | B=0 | C=0",
+   fuenteEf:"Subgrupo nodal C1 (N3) — Cortes 2026 (n=1.123)",
+   robEf:"Moderada–Alta (Cortes 2026; subgrupo C1 preespecificado, abstract peer-reviewed)",
+   basalSrc:"P-B08-N3 (Rugo 2025, aprox. KM)", robBasal:"Moderada–Alta (RWE ajustado: Rugo 2025)",
+   refs:"E06, E07, E16, E18"}
+};
+
+var CATCOL={
+  A:["var(--catAbg)","var(--catA)"],
+  B:["var(--catBbg)","var(--catB)"],
+  C:["var(--catCbg)","var(--catC)"]
+};
+
+var frame = 'event'; // 'event' = mostrar recaídas; 'free' = mostrar libres
+
+/* Icon array con denominador compartido y posiciones FIJAS:
+   celdas 0..(ev-1) = evento; ev..(ev+ben-1) = beneficio de abemaciclib; resto = libres.
+   La capa "beneficio" es literalmente el subconjunto de celdas que dejan de ser evento. */
+function arr(evCount, benCount, opts){
+  opts = opts || {};
+  var h='<div class="arrgrid" role="img" aria-label="'+(opts.alt||'')+'">';
+  for(var i=0;i<100;i++){
+    var cls='cell', bg='var(--free)';
+    if(i<evCount){ cls+=' ev'; bg='var(--event)'; }
+    else if(i<evCount+benCount){ cls+=' ben'; bg='var(--benefit)'; }
+    h+='<div class="'+cls+'" style="background:'+bg+'"></div>';
+  }
+  return h+'</div>';
+}
+
+/* Para framing "libres": mostramos los libres como bloque positivo.
+   Mantiene el mismo subconjunto de beneficio visible (celdas que pasan de evento a libre). */
+function arrFree(evCount, benCount, opts){
+  opts = opts || {};
+  // En modo "libres" colocamos primero las libres-en-ambos, luego el beneficio, luego los eventos al final.
+  var freeBoth = 100 - (evCount + benCount);
+  var h='<div class="arrgrid" role="img" aria-label="'+(opts.alt||'')+'">';
+  for(var i=0;i<100;i++){
+    var cls='cell', bg;
+    if(i<freeBoth){ bg='var(--free)'; }
+    else if(i<freeBoth+benCount){ cls+=' ben'; bg='var(--benefit)'; }
+    else { cls+=' ev'; bg='var(--event)'; }
+    h+='<div class="'+cls+'" style="background:'+bg+'"></div>';
+  }
+  return h+'</div>';
+}
+
+function svbar(label, basePct, addPct, valText, ariaVal){
+  return '<div class="barlab">'+label+'</div><div class="barrow">'+
+    '<div class="bartrack" role="img" aria-label="'+ariaVal+'"><div style="width:'+basePct+'%;background:var(--free)"></div><div style="width:'+addPct+'%;background:var(--benefit)"></div></div>'+
+    '<div class="barval">'+valText+'</div></div>';
+}
+
+function legArray(rc, rt, includeBenefit){
+  var h='<div class="leg">';
+  h+='<span class="sq ev"></span>~'+rc+' recaen';
+  if(includeBenefit) h+=' &nbsp; <span class="sq ben"></span>'+rt+' recaídas evitadas con abemaciclib';
+  h+=' &nbsp; <span class="sq free"></span>'+(100-rc-(includeBenefit?rt:0))+' libres de recaída';
+  h+='</div>';
+  return h;
+}
+
+function resElig(s,vista){
+  if(vista==='survival'){
+    var freeS=100-s.base, freeC=100-s.con;
+    var h='<div class="sec"><h3>Gráfico de supervivencia (de cada 100 pacientes)</h3>';
+    h+='<div style="font-weight:600;font-size:13.5px;margin-bottom:4px">Libres de recaída a '+s.hz+'</div>';
+    h+=svbar('Con terapia endocrina sola', freeS,0, Math.round(freeS)+' de 100',
+             Math.round(freeS)+' de 100 libres de recaída con terapia endocrina sola');
+    h+=svbar('Con abemaciclib + terapia endocrina', freeS, s.evit, Math.round(freeC)+' de 100 (+'+s.evit.toFixed(1)+')',
+             Math.round(freeC)+' de 100 libres de recaída con abemaciclib más terapia endocrina');
+    h+='<div style="font-weight:600;font-size:13.5px;margin:14px 0 4px">Vivas a 7 años (supervivencia global)</div>';
+    h+=svbar('Con terapia endocrina sola', s.osS,0, Math.round(s.osS)+' de 100',
+             Math.round(s.osS)+' de 100 vivas a 7 años con terapia endocrina sola');
+    h+=svbar('Con abemaciclib + terapia endocrina', s.osS, (s.osC-s.osS), Math.round(s.osC)+' de 100 (+'+(s.osC-s.osS).toFixed(1)+')',
+             Math.round(s.osC)+' de 100 vivas a 7 años con abemaciclib más terapia endocrina');
+    h+='<div class="leg" style="margin-top:8px"><span class="sq free"></span>resultado base &nbsp; <span class="sq ben"></span>lo que añade abemaciclib · <b>barra más larga = mejor</b></div>';
+    return h+'</div>';
+  }
+  var rb=Math.round(s.base), rc=Math.round(s.con), rt=rb-rc;
+  var h='<div class="sec"><h3>Resultado cuantitativo (por cada 100 pacientes)</h3>';
+
+  if(frame==='free'){
+    h+='<div style="font-weight:600;font-size:13.5px;margin-top:4px">Con terapia endocrina sola</div>'+
+       arrFree(rb,0,{alt:(100-rb)+' de 100 libres de recaída a '+s.hz+' con terapia endocrina sola; '+rb+' recaen'})+
+       '<div class="leg"><span class="sq free"></span>~'+(100-rb)+' libres de recaída &nbsp; <span class="sq ev"></span>~'+rb+' recaen a '+s.hz+'</div>';
+    h+='<div style="font-weight:600;font-size:13.5px;margin-top:12px">Con abemaciclib + terapia endocrina</div>'+
+       arrFree(rc,rt,{alt:(100-rc)+' de 100 libres de recaída con abemaciclib; '+rt+' adicionales respecto a terapia endocrina sola'})+
+       '<div class="leg"><span class="sq free"></span>~'+(100-rb)+' libres en ambos casos &nbsp; <span class="sq ben"></span>'+rt+' libres adicionales con abemaciclib &nbsp; <span class="sq ev"></span>~'+rc+' recaen</div></div>';
+    return h;
+  }
+
+  h+='<div style="font-weight:600;font-size:13.5px;margin-top:4px">Con terapia endocrina sola</div>'+
+     arr(rb,0,{alt:'~'+rb+' de 100 recaen a '+s.hz+' con terapia endocrina sola'})+
+     '<div class="leg">~'+rb+' recaen a '+s.hz+'</div>';
+  h+='<div style="font-weight:600;font-size:13.5px;margin-top:10px">Con abemaciclib + terapia endocrina</div>'+
+     arr(rc,rt,{alt:'~'+rc+' de 100 recaen con abemaciclib; '+rt+' recaídas evitadas respecto a terapia endocrina sola'})+
+     legArray(rc,rt,true)+'</div>';
+  return h;
+}
+
+function resRef(s,vista){
+  var freeS=100-s.base;
+  if(vista==='survival'){
+    var h='<div class="sec"><h3>Gráfico de supervivencia (de cada 100 pacientes)</h3>';
+    h+='<div style="font-weight:600;font-size:13.5px;margin-bottom:4px">Libres de recaída a '+s.hz+' — terapia endocrina sola</div>';
+    h+=svbar('Terapia endocrina sola', freeS,0, Math.round(freeS)+' de 100 libres',
+             Math.round(freeS)+' de 100 libres de recaída con terapia endocrina sola');
+    h+='<div class="note" style="margin-top:8px"><b>Abemaciclib no está indicado</b> en este perfil (no cumple monarchE Cohort 1); no se muestra comparación. Estrategia estándar: terapia endocrina sola.</div>';
+    return h+'</div>';
+  }
+  var rb=Math.round(s.base);
+  var grid = (frame==='free') ? arrFree(rb,0,{alt:(100-rb)+' de 100 libres de recaída a '+s.hz}) : arr(rb,0,{alt:'~'+rb+' de 100 recaen a '+s.hz});
+  var h='<div class="sec"><h3>Resultado — con terapia endocrina sola</h3>'+grid+
+     '<div class="leg"><span class="sq ev"></span>~'+rb+' de cada 100 recaen a '+s.hz+
+     ' &nbsp; <span class="sq free"></span>'+(100-rb)+' libres de recaída</div>'+
+     '<div class="note" style="margin-top:10px"><b>Abemaciclib no está indicado</b> en este perfil (no cumple monarchE Cohort 1). '+
+     'El valor es ilustrativo (ITT, Rastogi 2024) y la categoría C se deriva del filtro de indicación, no de la magnitud del beneficio. Estrategia estándar: terapia endocrina sola.</div></div>';
+  return h;
+}
+
+function val(id){return document.getElementById(id).value;}
+
+function render(){
+  var e=val('estrato'), edad=val('edad'), nac=val('nac'), vista=val('vista');
+  var ki67=val('ki67'), meno=val('meno'), tsize=val('tsize'), grade=val('grade');
+  var postnac=document.getElementById('postnac').checked;
+  var s=DATA[e];
+  if(!s){ document.getElementById('out').innerHTML='<div class="note">Perfil no reconocido.</div>'; return; }
+
+  document.getElementById('ajccder').textContent = s.ajcc;
+
+  var cc=CATCOL[s.cat], cb=cc[0], cf=cc[1];
+  var catLabel='Categoría '+s.cat+(s.franja?' (con franja hacia B)':'');
+  // Banner: la conclusión, máxima jerarquía
+  var h='<div class="banner" style="background:'+cb+';border-color:'+cf+'"><span class="pill" style="color:'+cf+';border:1px solid '+cf+'">'+catLabel+'</span><span class="catmsg" style="color:'+cf+'">'+s.catTxt+'</span></div>';
+
+  // Resumen ejecutivo arriba para perfiles con indicación
+  if(s.ind){
+    h+='<div class="metrics">'+
+       metric('Recaídas evitadas /100', s.evit.toFixed(1), 'rango '+s.rango)+
+       metric('NNT (a tratar para evitar 1)', s.nnt.toFixed(0), 'rango '+s.nntR)+
+       metric('Vivas a 7 años /100', Math.round(s.osC), 'vs '+Math.round(s.osS)+' sin abemaciclib')+'</div>';
+  }
+
+  h+='<div class="sec"><h3>Definición del escenario</h3>'+
+     kv('Estrato nodal',e)+kv('Edad',edad==='leq40'?'≤40 años':'>40 años')+kv('NAC',nac==='si'?'Sí':'No')+
+     kv('Indicación monarchE',s.ind?'eligible':'reference_only')+kv('Ganglios (ALN)',s.gangl)+
+     kv('Criterios Cohort 1',s.cohort)+kv('Estadio AJCC (derivado)',s.ajcc)+
+     '<div class="note" style="margin-top:6px"><b>Alcance:</b> HR+ · HER2− · M0. <b>Equivalencia de estadio:</b> '+s.estadio+
+     ' <i>Estadificación anatómica por ganglios; el estadio pronóstico (AJCC 8.ª ed.) puede variar según T, grado y receptores.</i></div></div>';
+
+  h+='<div class="sec"><div class="note"><b>Intensificación evaluada:</b> '+REGIMEN+'</div></div>';
+
+  h+= s.ind ? resElig(s,vista) : resRef(s,vista);
+
+  if(s.ind){
+    var rb=Math.round(s.base);
+    h+='<div class="sec"><h3>Beneficio por desenlace</h3><table>'+
+       '<tr><th>Desenlace (endpoint)</th><th>ET sola /100</th><th>Abe+ET /100</th><th>Δ absoluto (pp)</th></tr>'+
+       '<tr><td>IDFS — supervivencia libre de enfermedad invasiva (primario)</td><td>~'+rb+' recaídas</td><td>~'+s.con+' recaídas</td><td>'+s.evit.toFixed(1)+' menos ('+s.rango+')</td></tr>'+
+       '<tr><td>DRFS — supervivencia libre de recaída a distancia (secundario)</td><td>—</td><td>—</td><td>'+s.drfs.toFixed(1)+' menos /100</td></tr>'+
+       '<tr><td>OS — supervivencia global (complementario, no clasifica)</td><td>~'+s.osS+'% vivas</td><td>~'+s.osC+'% vivas</td><td>+'+(s.osC-s.osS).toFixed(1)+' pp</td></tr>'+
+       '</table></div>';
+
+    // Detalle técnico colapsado para reducir carga cognitiva inicial
+    h+='<details><summary>Detalle técnico: métricas derivadas y estabilidad de la decisión</summary>';
+    h+='<div class="sec" style="margin-top:10px"><h3>Métricas derivadas</h3>'+
+       '<div class="kv"><span>RRR — reducción relativa del riesgo (secundaria)</span><span>'+s.rrr.toFixed(1)+'%</span></div>'+
+       '<div class="note">RRR = Δ ÷ riesgo basal = '+s.evit.toFixed(1)+' ÷ '+s.base+' × 100. Interpretar siempre junto al beneficio absoluto; no usar como métrica titular.</div></div>';
+    h+='<div class="sec"><h3>Estabilidad de la decisión</h3>'+
+       '<div class="kv"><span>Análisis de sensibilidad (grid 3×3)</span><span>'+s.grid+'</span></div>'+
+       '<div class="kv"><span>Estabilidad</span><span>'+s.estab+'</span></div>';
+    if(s.estab.indexOf('límite')>=0){
+      h+='<div class="note"><b>Rango de la decisión:</b> la categoría oscila entre A y B (grid '+s.grid.replace(/ /g,'')+'). '+
+         'Comunicar al clínico ambos extremos: beneficio absoluto '+s.evit.toFixed(1)+' recaídas evitadas/100 (rango '+s.rango+'), NNT '+s.nnt.toFixed(0)+' ('+s.nntR+').</div>';
+    }
+    h+='</div></details>';
+  }
+
+  // ---- CONTEXTO CLÍNICO (no modifica el cálculo) ----
+  var ctx=[];
+  if(ki67==='alto') ctx.push('<b>Ki-67 alto:</b> contextualiza el riesgo residual; no modifica el Δ operativo.');
+  else if(ki67==='nolato') ctx.push('<b>Ki-67 bajo / no alto:</b> no modifica el Δ operativo.');
+  if(meno!=='nd') ctx.push('<b>Estado menopáusico:</b> '+(meno==='pre'?'premenopáusica':meno==='peri'?'perimenopáusica':'postmenopáusica')+' — contexto para la conversación terapéutica; no cambia el cálculo en esta versión.');
+  if(tsize==='ge5') ctx.push('<b>Tumor ≥5 cm:</b> característica de alto riesgo que contribuye a clasificar el caso como N1-HR (transparencia; no modifica el cálculo).');
+  else if(tsize==='lt5') ctx.push('<b>Tumor &lt;5 cm:</b> dato de confirmación; no modifica el cálculo.');
+  if(grade==='g3') ctx.push('<b>Grado 3:</b> característica de alto riesgo que contribuye a clasificar el caso como N1-HR (transparencia; no modifica el cálculo).');
+  else if(grade==='g12') ctx.push('<b>Grado 1–2:</b> dato de confirmación; no modifica el cálculo.');
+  if(nac==='si' && postnac) ctx.push('<b>Ki-67 persistentemente alto post-NAC:</b> bandera contextual de mayor riesgo residual (Martin 2025); no modifica el Δ operativo.');
+  if(edad==='leq40') ctx.push('<b>Edad ≤40:</b> mayor riesgo basal y mayor beneficio absoluto numérico (Harbeck 2025, ITT exploratorio, no desagregado por estrato). Contexto; no modifica el cálculo.');
+  if(nac==='si') ctx.push('<b>NAC = Sí:</b> beneficio consistente independiente del Ki-67 pre/post-NAC (Martin 2025); se aplica el mismo Δ operativo que sin NAC en igual estrato.');
+  if(ctx.length){
+    h+='<div class="sec"><h3>Contexto clínico <span style="font-weight:400;color:var(--hint);font-size:12px">— no modifica el cálculo</span></h3><div class="ctxbox">'+ctx.join('<br><br>')+'</div></div>';
+  }
+
+  // Trazabilidad y guías colapsadas por defecto (reduce carga cognitiva inicial)
+  h+='<details><summary>Solidez, trazabilidad de la evidencia y alineación con guías</summary>';
+  h+='<div class="sec" style="margin-top:10px"><h3>Solidez y trazabilidad de la evidencia</h3>'+
+     kv('Fuente del efecto', s.fuenteEf)+
+     kv('Robustez — efecto', s.robEf)+
+     kv('Riesgo basal — fuente', s.basalSrc)+
+     kv('Robustez — riesgo basal', s.robBasal)+
+     (s.ind?kv('Robustez — OS (complementario)','Alta (RCT); madurez limitada (76.8 m)'):'')+
+     kv('Referencias de evidencia', s.refs)+'</div>';
+  h+='<div class="sec"><h3>Alineación con guías</h3><div class="note">'+
+     (s.ind ? '<b>ESMO:</b> '+ESMO+'<br><b>NCCN:</b> '+NCCN
+            : 'ESMO 2024 y NCCN v2.2026 reservan el abemaciclib adyuvante a la población de alto riesgo (estadio III / II alto riesgo; Cohort 1; NCCN categoría 1). En N1-LR la estrategia estándar es terapia endocrina sola.')+
+     '</div></div></details>';
+
+  var lim=['Riesgo basal derivado de RWE (Rugo 2025 / Tolaney), no del brazo control de monarchE — posible heterogeneidad de cohortes.'];
+  if(s.ind){
+    lim.push('Efecto de subgrupo nodal (Cortes 2026): subgrupo preespecificado de Cohort 1, sin corrección por multiplicidad; publicado como abstract peer-reviewed.');
+    lim.push('OS a seguimiento mediano 76.8 meses: madurez limitada; el efecto en supervivencia global puede cambiar con mayor seguimiento.');
+    lim.push('Horizonte: el riesgo basal (RWE) se reporta a ~5 años y el efecto (Cortes 2026) a 6 años; la salida se etiqueta a 6 años.');
+    if(s.estab.indexOf('límite')>=0) lim.push('Estabilidad de la decisión: Límite (66.7%) — mayor incertidumbre en este perfil; comunicar el rango completo.');
+  } else {
+    lim.push('N1-LR no cumple los criterios de monarchE Cohort 1; los parámetros de efecto son ilustrativos (ITT, Rastogi 2024) y la categoría C deriva del filtro de indicación.');
+  }
+  h+='<div class="sec"><h3>Limitaciones</h3><ul class="lim"><li>'+lim.join('</li><li>')+'</li></ul></div>';
+
+  h+='<details><summary>Glosario de siglas</summary><div class="gl">'+
+     glo('HR+, HER2−','receptores hormonales positivos; HER2 negativo')+
+     glo('M0','sin metástasis a distancia (enfermedad temprana)')+
+     glo('ET','terapia endocrina (hormonoterapia adyuvante)')+
+     glo('NAC','quimioterapia neoadyuvante')+
+     glo('Ki-67','índice de proliferación celular')+
+     glo('ALN','ganglios linfáticos axilares')+
+     glo('IDFS','supervivencia libre de enfermedad invasiva')+
+     glo('DRFS','supervivencia libre de recaída a distancia')+
+     glo('OS','supervivencia global')+
+     glo('Δ / pp','diferencia absoluta / puntos porcentuales')+
+     glo('NNT','número necesario a tratar')+
+     glo('RRR','reducción relativa del riesgo')+
+     glo('RWE','evidencia de mundo real')+
+     glo('Cohort 1','cohorte de alto riesgo de monarchE: ≥4 ALN, o 1–3 ALN + grado 3 y/o tumor ≥5 cm')+
+     glo('AJCC','sistema de estadificación (American Joint Committee on Cancer)')+
+     glo('ESMO-MCBS / ESCAT','escalas ESMO de beneficio clínico y de accionabilidad')+
+     '</div></details>';
+  h+='<div class="legal"><b>Nota estadística y legal.</b> Los valores se aplican a grupos de pacientes con características similares a las del perfil descrito en estudios clínicos. NO son una predicción individualizada de riesgo o beneficio. La decisión terapéutica debe individualizarse en consulta clínica considerando el contexto completo del paciente, sus comorbilidades y preferencias.</div>';
+
+  document.getElementById('out').innerHTML=h;
+  document.getElementById('footid').innerHTML='Fuentes: efecto monarchE (Cortes 2026; Rastogi 2024; Johnston 2026) · riesgo basal RWE (Rugo 2025) · dosis Goetz 2024 · persistencia Hudson 2025 · alineación ESMO 2024 / NCCN v2.2026. · Motor v1.3 · Protocolo S4L · Prototipo no validado para uso clínico.';
+}
+function kv(a,b){return '<div class="kv"><span>'+a+'</span><span>'+b+'</span></div>';}
+function metric(l,v,s){return '<div class="metric"><div class="lab">'+l+'</div><div class="val">'+v+'</div><div class="sub">'+s+'</div></div>';}
+function glo(a,b){return '<b>'+a+'</b><span>'+b+'</span>';}
+
+['estrato','edad','nac','vista','ki67','meno','tsize','grade'].forEach(function(id){document.getElementById(id).addEventListener('change',render);});
+document.getElementById('postnac').addEventListener('change',render);
+
+// Toggle de framing (recaídas / libres)
+document.querySelectorAll('#framing button').forEach(function(b){
+  b.addEventListener('click',function(){
+    frame=this.getAttribute('data-frame');
+    document.querySelectorAll('#framing button').forEach(function(x){x.setAttribute('aria-pressed', x===b ? 'true':'false');});
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
