@@ -24,7 +24,8 @@
   --navy:#A8C2F7; --blue:#76A9FF; --ok:#5CC274; --bad:#F0877E; --paper:#1A2133; --paperline:#2A3550;
   --zone-a:#121B2E; --zone-b:#16233F; --zone-c:#121B2E; color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:17px;line-height:1.5}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:17px;line-height:1.5;overflow-x:clip}
+.line{overflow-x:clip;overflow-y:visible}
 .wrap{max-width:1240px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--navy);padding-bottom:14px}
 h1{margin:0;font-weight:800;font-size:clamp(1.5rem,3vw,2.2rem);color:var(--navy);letter-spacing:-.01em;text-wrap:balance}
