@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El viaje del RDA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Concepto: una línea de trámite, como la de una oficina pública. El dato es un sobre que avanza de mesa en mesa
+   (prestador → frontera → Ministerio) y recibe sellos. Paleta institucional SENA–COSESAM; rojo y verde solo para sellos. */
+:root{
+  --ink:#0F1B33; --muted:#5A6680; --line:#CBD3E1; --faint:#EEF2F8; --bg:#FFFFFF; --surface:#FFFFFF;
+  --navy:#0B2A66; --blue:#1F6FE0; --ok:#23803A; --bad:#B8322A; --paper:#FBFAF5; --paperline:#E4E9F2;
+  --zone-a:#F3F6FB; --zone-b:#EAF1FD; --zone-c:#F3F6FB;
+  --display:"Work Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#E7ECF6; --muted:#9AA6BF; --line:#33405C; --faint:#1A243A; --bg:#0D1424; --surface:#131C30;
+  --navy:#A8C2F7; --blue:#76A9FF; --ok:#5CC274; --bad:#F0877E; --paper:#1A2133; --paperline:#2A3550;
+  --zone-a:#121B2E; --zone-b:#16233F; --zone-c:#121B2E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ink:#E7ECF6; --muted:#9AA6BF; --line:#33405C; --faint:#1A243A; --bg:#0D1424; --surface:#131C30;
+  --navy:#A8C2F7; --blue:#76A9FF; --ok:#5CC274; --bad:#F0877E; --paper:#1A2133; --paperline:#2A3550;
+  --zone-a:#121B2E; --zone-b:#16233F; --zone-c:#121B2E; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:17px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--navy);padding-bottom:14px}
+h1{margin:0;font-weight:800;font-size:clamp(1.5rem,3vw,2.2rem);color:var(--navy);letter-spacing:-.01em;text-wrap:balance}
+.kicker{font:500 .78rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.fict{font:600 .72rem var(--mono);letter-spacing:.16em;color:var(--bad);border:2px solid var(--bad);padding:3px 9px;transform:rotate(-3deg)}
+.modes{display:flex;gap:28px;flex-wrap:wrap}
+.mode{font:700 1.05rem var(--display);background:none;border:0;border-bottom:3px solid transparent;padding:4px 0;color:var(--muted);cursor:pointer}
+.mode[aria-selected="true"]{color:var(--navy);border-color:var(--blue)}
+.mode small{display:block;font:500 .78rem var(--mono);letter-spacing:.06em}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* la línea de trámite */
+.line{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:10px;row-gap:0}
+.zone{grid-row:1;font:600 .74rem var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:8px 10px;color:var(--muted);border-top:3px solid var(--line)}
+.zone.a{grid-column:1/5;background:var(--zone-a)} .zone.b{grid-column:5/7;background:var(--zone-b);border-color:var(--blue);color:var(--navy)} .zone.c{grid-column:7/8;background:var(--zone-c)}
+.etlbar{grid-row:2;grid-column:2/5;margin:0 0 -1px;padding:4px 10px;font:700 .8rem var(--display);color:var(--blue);border:2px solid var(--blue);border-bottom:0;text-align:center;background:var(--bg);transition:opacity .4s}
+.st{grid-row:3;position:relative;min-height:230px;border:1.5px solid var(--line);background:var(--surface);padding:10px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s,opacity .4s,background .3s;min-width:0}
+.st[data-id="ext"],.st[data-id="tra"],.st[data-id="emp"]{border-top:2px solid var(--blue)}
+.st h3{margin:0;font-size:.95rem;line-height:1.25;color:var(--navy)}
+.st h3 small{display:block;font:500 .7rem var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.st.cur{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.st.dim{opacity:.35}
+.st .body{flex:1;display:flex;flex-direction:column;gap:5px;justify-content:flex-start;min-width:0}
+.dimmed{opacity:.3}
+/* nota en papel */
+.note{background:var(--paper);background-image:repeating-linear-gradient(var(--paper) 0 21px,var(--paperline) 21px 22px);font:400 .74rem/22px var(--mono);padding:0 8px;border-left:3px solid var(--bad);color:var(--ink);overflow-wrap:anywhere}
+.note .gone{opacity:.25;text-decoration:line-through}
+/* fichas de dato */
+.tok{font:500 .74rem var(--mono);padding:4px 7px;border:1.5px dashed var(--muted);background:var(--bg);overflow-wrap:anywhere;animation:fly .6s cubic-bezier(.2,.8,.2,1) both}
+.tok.code{border-style:solid;border-color:var(--blue);color:var(--navy);animation:flip .55s ease both}
+.tok.code i{font-style:normal;display:block;font-size:.62rem;color:var(--muted);letter-spacing:.06em}
+.tok.err{border-style:solid;border-color:var(--bad);color:var(--bad)}
+@keyframes fly{from{opacity:0;transform:translateX(-90px) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes flip{0%{transform:rotateX(90deg);opacity:.2}100%{transform:none;opacity:1}}
+/* sobre */
+.pkg{position:absolute;left:0;top:0;width:118px;z-index:5;pointer-events:none;transition:transform .9s cubic-bezier(.45,.05,.25,1),opacity .3s}
+.env{background:var(--surface);border:2px solid var(--navy);padding:7px 8px 8px;position:relative;font:600 .7rem var(--mono);color:var(--navy);box-shadow:0 6px 14px rgba(11,42,102,.18)}
+.env:before{content:"";position:absolute;left:0;right:0;top:0;height:20px;background:linear-gradient(to bottom right,transparent 49%,var(--navy) 50%,transparent 52%),linear-gradient(to bottom left,transparent 49%,var(--navy) 50%,transparent 52%);opacity:.5}
+.env b{display:block;margin-top:14px;font-size:.78rem}
+.env.req{border-style:dashed}
+.env.req:before{display:none}
+.env.req b{margin-top:0}
+.stamp{position:absolute;right:-10px;top:-12px;font:700 .64rem var(--mono);letter-spacing:.08em;padding:3px 6px;border:2px solid;transform:rotate(8deg) scale(1);background:var(--bg);animation:stamp .35s cubic-bezier(.3,1.6,.5,1) both}
+.stamp.ok{color:var(--ok);border-color:var(--ok)} .stamp.bad{color:var(--bad);border-color:var(--bad)} .stamp.sig{color:var(--navy);border-color:var(--navy)}
+@keyframes stamp{from{transform:rotate(8deg) scale(2.2);opacity:0}to{transform:rotate(8deg) scale(1);opacity:1}}
+.mark{font:700 .78rem var(--mono);padding:5px 7px;border:2px solid;align-self:flex-start;animation:stamp .35s cubic-bezier(.3,1.6,.5,1) both}
+.mark.ok{color:var(--ok);border-color:var(--ok)} .mark.bad{color:var(--bad);border-color:var(--bad)}
+.small{font-size:.78rem;color:var(--muted);line-height:1.35}
+.list{margin:0;padding-left:16px;font-size:.76rem;line-height:1.4}
+/* explicación */
+.explain{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.say h2{margin:0 0 6px;font-size:clamp(1.25rem,2.2vw,1.6rem);color:var(--navy);text-wrap:balance}
+.say p{margin:0;font-size:1.05rem;max-width:62ch}
+.say .norma{margin-top:10px;font:400 .8rem var(--mono);color:var(--muted)}
+.concept{border-left:4px solid var(--blue);padding:4px 0 4px 16px}
+.concept .k{font:600 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.concept p{margin:4px 0 0;font-size:1rem}
+.concept p.alt{color:var(--muted);font-size:.9rem}
+.ba{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+.ba td{border-top:1px solid var(--line);padding:6px 6px;vertical-align:top}
+.ba td:first-child{font-family:var(--mono);color:var(--muted);font-size:.8rem}
+.ba td:last-child{font:500 .7rem var(--mono);color:var(--blue);white-space:nowrap}
+.ba tr.err td{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:30px;height:6px;border:0;background:var(--line);cursor:pointer;padding:0}
+.dot.on{background:var(--navy)}
+.nav{display:flex;gap:10px}
+.btn{font:700 1rem var(--display);padding:10px 22px;border:2px solid var(--navy);background:var(--navy);color:var(--bg);cursor:pointer}
+.btn.sec{background:transparent;color:var(--navy)}
+.btn:disabled{opacity:.35;cursor:default}
+.opt{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:.95rem}
+.opt label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opt input{accent-color:var(--navy);width:18px;height:18px}
+.foot{font-size:.78rem;color:var(--muted)}
+.say,.concept{min-width:0}
+.take{margin-top:14px;border:2px solid var(--navy);padding:12px 16px}
+.take .k{font:600 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--navy)}
+.take p{margin:4px 0 6px;font-size:.95rem}
+.take ol{margin:0;padding-left:20px;font-size:.95rem;display:grid;gap:2px}
+.mx{border-collapse:collapse;font-size:.85rem;margin-top:12px;min-width:520px;width:100%}
+.mx th{font:600 .72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding:6px 8px;border-bottom:2px solid var(--line)}
+.mx td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:center;color:var(--muted)}
+.mx td:first-child{text-align:left;color:var(--ink)}
+.mx .here{background:var(--zone-b);color:var(--navy);font-weight:700}
+.tlabel{font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.errl{color:var(--bad);margin-left:8px}
+@media (max-width:900px){
+  .line{grid-template-columns:1fr;row-gap:8px}
+  .zone,.etlbar{display:none}
+  .st{grid-row:auto;min-height:0}
+  .explain{grid-template-columns:minmax(0,1fr)}
+  .line{grid-template-columns:minmax(0,1fr)}
+  .pkg{width:104px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <p class="kicker">Taller AF 9 · Resolución 1888 de 2025</p>
+      <h1>El viaje del RDA de doña Carmen</h1>
+    </div>
+    <span class="fict">DATOS FICTICIOS</span>
+  </div>
+
+  <div class="modes" role="tablist">
+    <button class="mode" role="tab" id="m-send" aria-selected="true">Enviar el RDA<small>dónde trabaja el ETL</small></button>
+    <button class="mode" role="tab" id="m-ask" aria-selected="false">Consultar el RDA<small>cómo responde la API</small></button>
+  </div>
+
+  <div class="bar">
+    <div class="opt" id="opt"></div>
+    <div class="dots" id="dots"></div>
+    <div class="nav"><button class="btn sec" id="prev">Anterior</button><button class="btn" id="next">Siguiente</button></div>
+  </div>
+
+  <div class="line" id="line">
+    <div class="zone a">Prestador</div>
+    <div class="zone b">Frontera</div>
+    <div class="zone c">Ministerio</div>
+    <div class="etlbar" id="etlbar">ETL · lo construye el prestador</div>
+    <div class="st" data-id="his"><h3 id="his-h"><small>Centro de salud</small>Historia clínica</h3><div class="body" id="b-his"></div></div>
+    <div class="st" data-id="ext"><h3><small>ETL · 1</small>Extraer</h3><div class="body" id="b-ext"></div></div>
+    <div class="st" data-id="tra"><h3><small>ETL · 2</small>Transformar</h3><div class="body" id="b-tra"></div></div>
+    <div class="st" data-id="emp"><h3><small>ETL · 3</small>Empacar y firmar</h3><div class="body" id="b-emp"></div></div>
+    <div class="st" data-id="gw"><h3><small>Portero</small>API Gateway</h3><div class="body" id="b-gw"></div></div>
+    <div class="st" data-id="api"><h3><small>Ventanilla</small>API</h3><div class="body" id="b-api"></div></div>
+    <div class="st" data-id="min"><h3><small>Archivo nacional</small>Repositorio</h3><div class="body" id="b-min"></div></div>
+    <div class="pkg" id="pkg" aria-hidden="true"></div>
+  </div>
+
+  <div class="explain">
+    <div class="say" aria-live="polite"><h2 id="say-h"></h2><p id="say-p"></p><div id="say-x"></div><div class="norma" id="say-n"></div></div>
+    <div class="concept" id="concept"></div>
+  </div>
+
+  <p class="foot">Prototipo didáctico. Códigos CIE-10 reales (E11.9, I10) con fines de ejemplo; su forma exacta de escritura en Colombia debe verificarse. Códigos de medicamento, prestador, municipio y VIDA son inventados. Fuentes: Ministerio de Salud y Protección Social (2025), Resolución 1888, Anexo Técnico 1; Ministerio de Salud y Protección Social (2025), Manual de operaciones de interoperabilidad IHCE, versión 1.</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const TYPES={
+ ce:{label:'Consulta externa', when:'3 feb', place:'Centro de salud La Ceiba', short:'el centro de salud', errIdx:2,
+  intro:'Control de crónicos en el centro de salud. Abreviaturas, palabras coloquiales, fechas incompletas: para otro médico del mismo centro se entiende; para un sistema de otro lugar, no.',
+  note:['Carmen R., 64 años','CC 0000000000','Vive: vereda El Guamo','3 feb, 9:40 a. m.','Dx: azúcar alta + HTA','Losartán 50, 1 en la mañana','Alergias: ninguna','Control en 1 mes'], gone:[2,3,4,5,6],
+  raw:[['vereda El Guamo','Código de municipio','DIVIPOLA'],['3 feb, 9:40 a. m.','2026-02-03T09:40','Fecha estándar'],['azúcar alta','E11.9 Diabetes tipo 2','CIE-10'],['HTA','I10 Hipertensión esencial','CIE-10'],['Losartán 50, 1 en la mañana','Código · 50 mg · 24 h','IUM'],['Alergias: ninguna','(campo vacío)','Regla 47.1']]},
+ urg:{label:'Urgencias', when:'20 feb', place:'Hospital local', short:'el hospital', errIdx:3,
+  intro:'Diecisiete días después, doña Carmen llega de noche al hospital local con el azúcar muy alta. La nota se escribe con prisa.',
+  note:['Carmen R., 64 años','CC 0000000000','Llega 20 feb 7:15 p. m.','Triage 3','Dx: azúcar muy alta (DM2)','Se aplica insulina 10 U SC','Se remite a clínica','Sale 11:40 p. m.'], gone:[2,3,4,5,7],
+  raw:[['Llega 20 feb 7:15 p. m.','Inicio: 2026-02-20T19:15','Fecha estándar'],['Triage 3','03 · Triage III','Res. 866'],['(servicio de urgencias)','05 · Atención inmediata','Grupo de servicios'],['azúcar muy alta (DM2)','E11.9 Diabetes tipo 2','CIE-10'],['insulina 10 U SC','Código · 10 UI · subcutánea','IUM'],['Sale 11:40 p. m.','Fin: 2026-02-20T23:40','Fecha estándar']]},
+ hos:{label:'Hospitalización', when:'21 feb', place:'Clínica de referencia', short:'la clínica', errIdx:2,
+  intro:'La remiten a la clínica, donde pasa cuatro días. Al salir le cambian el tratamiento: este es el dato que antes nunca llegaba al centro de salud.',
+  note:['Carmen R., 64 años','CC 0000000000','Ingresa 21 feb','Egresa 25 feb','Dx egreso: DM2 + HTA','Losartán sube a 100 mg día','Inicia glargina 10 U noche','Control en 8 días con su médico'], gone:[2,3,4,5,6,7],
+  raw:[['Ingresa 21 feb','Ingreso: 2026-02-21','Fecha estándar'],['Egresa 25 feb','Egreso: 2026-02-25','Fecha estándar'],['DM2 + HTA','E11.9 · I10 al egreso','CIE-10'],['Losartán 100 mg día','Fórmula al egreso: código · 100 mg · 24 h','IUM'],['glargina 10 U noche','Fórmula al egreso: código · 10 UI · 24 h','IUM'],['Control en 8 días','Orden: consulta de control','CUPS']]}
+};
+const MX=[['Prestador, entidad responsable y paciente',['s','s','s','s']],['Antecedentes y alergias',['s','s','s','s']],['Diagnósticos',['s','s','s','s']],['Datos propios de la atención',['','Consulta','Incluye triage','Ingreso y egreso']],['Tecnologías aplicadas durante la atención',['','','s','s']],['Fórmula y órdenes médicas',['','s','Al egreso','Al egreso']],['Incapacidad',['','s','s','s']]];
+const MXCOL=['Paciente (básico)','Consulta externa','Urgencias','Hospitalización'], MXKEY=[null,'ce','urg','hos'];
+let type='ce', RAW=TYPES.ce.raw, NOTE=TYPES.ce.note;
+function mxHTML(){ return `<div style="overflow-x:auto"><table class="mx"><tr><th></th>${MXCOL.map((c,j)=>`<th class="${MXKEY[j]===type?'here':''}">${c}</th>`).join('')}</tr>${MX.map(r=>`<tr><td>${r[0]}</td>${r[1].map((v,j)=>`<td class="${MXKEY[j]===type?'here':''}">${v==='s'?'●':v||'—'}</td>`).join('')}</tr>`).join('')}</table></div><p class="small" style="margin-top:8px">Lectura del Anexo Técnico 1, num. 7. El RDA de dispensación de medicamentos lo agregó la Resolución 1799 de 2026 y no está en este anexo.</p>`; }
+const CONCEPT={
+  etl:`<div class="k">Qué es un ETL</div><p>El empacador del prestador. Toma lo que el médico escribió a su manera, lo traduce al idioma oficial y lo empaca en el formato que el Ministerio acepta.</p><p class="alt">E de extraer, T de transformar, L de cargar (en inglés, <i>load</i>). Lo pone el prestador, no el Ministerio.</p><p class="alt"><b>En la práctica:</b> el Manual de operaciones IHCE pide que el software de historia clínica genere y envíe el RDA “de manera nativa”. El ETL debería venir dentro del software; si el proveedor no lo trae, el prestador tiene que resolverlo con una capa externa o cambiando de software.</p>`,
+  api:`<div class="k">Qué es una API</div><p>La ventanilla del Ministerio. Tiene reglas publicadas: qué se puede pedir, cómo pedirlo y qué se recibe. Quien pide bien, recibe; quien no, recibe un error.</p><p class="alt">Antes de la ventanilla está el portero (API Gateway), que revisa la llave de acceso de cada prestador.</p>`,
+  rda:`<div class="k">Qué es el RDA</div><p>El sobre: un resumen estandarizado de cada atención, con los datos mínimos que otro médico necesita para continuar el cuidado.</p>`
+};
+const TAKE=`<div class="take"><div class="k">Para llevar a su territorio</div><p>Hoy no hay una lista pública de proveedores certificados ni datos por municipio. La forma de saber si un prestador ya cumple es preguntarle:</p><ol><li>¿Su software ya envía el RDA y le devuelve el código VIDA?</li><li>¿Quién lo hizo: el proveedor del software, su equipo o un tercero?</li><li>¿Cuánto le costó o le va a costar?</li></ol></div>`;
+let mode='send', cur=0;
+const opts={err:false, sc:0};
+
+function SEND(){ const e=opts.err; return [
+ {at:'his', pkg:null, h:`${TYPES[type].label} · ${TYPES[type].when}: el médico escribe a su manera`, p:TYPES[type].intro, c:'rda', n:'Res. 1888, art. 3: el RDA se arma con los datos clínicos relevantes de la Res. 866 de 2021.'},
+ {at:'ext', pkg:null, h:'1. Extraer: sacar solo lo que pide la norma', p:`Al cerrar la atención, el ETL toma de la historia clínica los datos que exige el RDA de ${TYPES[type].label.toLowerCase()}. El resto se queda en ${TYPES[type].short}.`, c:'etl', n:'Anexo Técnico 1, num. 5.1.1: extracción de los elementos de datos.'},
+ {at:'tra', pkg:null, h:'2. Transformar: traducir al idioma oficial', p: e?'Un diagnóstico escrito como texto libre no tiene traducción. El ETL lo deja sin código.':'Cada dato pasa a su forma oficial: un código, un formato, una unidad. Aquí ocurre la interoperabilidad semántica.', table:true, c:'etl', n:'Anexo Técnico 1, num. 5.1.1: transformación de formatos, tipos de datos, unidades y terminologías.'},
+ {at:'emp', pkg:'sobre', stamp:['sig','FIRMADO'], h:'3. Empacar y firmar: el RDA queda listo', p:`Los datos se ordenan en la estructura del RDA de ${TYPES[type].label.toLowerCase()}. Cada tipo de RDA tiene su propio molde: compare las columnas.`, table:'mx', c:'rda', n:'Anexo Técnico 1, num. 3.2.1: generar, firmar y almacenar copia.'},
+ {at:'gw', pkg:'sobre', stamp:['ok','LLAVE OK'], h:'4. El portero revisa la llave', p:'El sobre sale del prestador por una conexión segura. El API Gateway comprueba que quien envía tiene una llave de acceso válida.', c:'api', n:'Anexo Técnico 1, num. 6.2: autenticación con API Key.'},
+ {at:'api', pkg:'sobre', stamp: e?['bad','ERROR']:['ok','VÁLIDO'], h: e?'5. La ventanilla lo rechaza':'5. La ventanilla valida el contenido', p: e?'El Ministerio compara el RDA con los catálogos y encuentra un diagnóstico sin código. Devuelve un mensaje de error al prestador, que debe corregir y reenviar.':'El Ministerio revisa la estructura, compara los códigos con los catálogos oficiales y confirma que existen el paciente, el profesional (RETHUS) y el prestador (REPS). Si el mismo RDA llega dos veces, rechaza el repetido. Aquí todo coincide.', c:'api', n:'Anexo Técnico 1, num. 5.1.2: recepción, validación y mensajes de error. Manual de operaciones IHCE (MinSalud, 2025): validaciones contra RETHUS y REPS y rechazo de duplicados.'},
+ e?{at:'his', pkg:'sobre', stamp:['bad','DEVUELTO'], back:true, h:`6. Vuelve a ${TYPES[type].short}`, p:'El dato no llegó. La calidad del registro en la atención decide si el RDA viaja: el ETL no puede inventar lo que el médico no escribió bien.', c:'etl', n:'Anexo Técnico 1, num. 3.2.2 d: corregir y reenviar.'}
+  :{at:'min', pkg:'sobre', stamp:['ok','VIDA'], take:true, h:'6. Queda guardado y llega el acuse', p:'El RDA se guarda en el repositorio nacional. El prestador recibe un número único de atención (VIDA), como un radicado, y lo asocia a la atención.', c:'rda', n:'Anexo Técnico 1, num. 5.1.2: almacenamiento y confirmación con VIDA.'}
+];}
+const SC=[{t:'Con llave y bien pedida',key:true,ok:true},{t:'Sin llave',key:false},{t:'Con llave, mal pedida',key:true,ok:false}];
+function ASK(){ const s=SC[opts.sc]; const base={at:'his', pkg:'req', h:'La clínica pide el historial de doña Carmen', p: s.ok===false?'El médico de la clínica escribe la solicitud a su manera: «tráigame lo de doña Carmen».':'Doña Carmen llega a la clínica de referencia. Desde el visor, el médico pide sus atenciones anteriores con el formato publicado.', c:'api', n:'Anexo Técnico 1, num. 5.2.1: construcción y envío de la búsqueda.'};
+ if(!s.key) return [base,
+  {at:'gw', pkg:'req', stamp:['bad','SIN LLAVE'], h:'El portero no la deja pasar', p:'La solicitud llega sin llave de acceso. El API Gateway la detiene: ni siquiera llega a la ventanilla.', c:'api', n:'Anexo Técnico 1, num. 6.2 y 6.3: autenticación y control de acceso.'},
+  {at:'his', pkg:'req', stamp:['bad','NO AUTORIZADO'], back:true, h:'Vuelve sin respuesta', p:'Sin llave no hay datos. Así se protege la información de los pacientes.', c:'api', n:'Anexo Técnico 1, num. 6.3.'}];
+ if(!s.ok) return [base,
+  {at:'gw', pkg:'req', stamp:['ok','LLAVE OK'], h:'El portero la deja pasar', p:'La clínica tiene llave válida, así que la solicitud llega a la ventanilla.', c:'api', n:'Anexo Técnico 1, num. 6.2.'},
+  {at:'api', pkg:'req', stamp:['bad','NO VÁLIDA'], h:'La ventanilla no entiende el pedido', p:'«Lo de doña Carmen» no dice tipo ni número de documento. La API solo responde pedidos con el formato publicado.', c:'api', n:'Anexo Técnico 1, num. 5.2.2: validación de la búsqueda y mensajes de error.'},
+  {at:'his', pkg:'req', stamp:['bad','ERROR'], back:true, h:'Vuelve con un mensaje de error', p:'La clínica corrige el pedido y lo envía de nuevo. Es el juego de «Simón dice».', c:'api', n:'Anexo Técnico 1, num. 5.2.2.'}];
+ return [base,
+  {at:'gw', pkg:'req', stamp:['ok','LLAVE OK'], h:'El portero la deja pasar', p:'La clínica tiene llave válida.', c:'api', n:'Anexo Técnico 1, num. 6.2.'},
+  {at:'api', pkg:'req', stamp:['ok','VÁLIDA'], h:'La ventanilla entiende el pedido', p:'Tipo y número de documento, fechas: el pedido cumple el formato publicado.', c:'api', n:'Anexo Técnico 1, num. 5.2.2.'},
+  {at:'min', pkg:'req', h:'Busca en el archivo nacional', p:'El Ministerio identifica a la paciente en el índice de pacientes y busca en su historial de atenciones.', c:'api', n:'Anexo Técnico 1, num. 5.2.2: buscar en el historial de atenciones.'},
+  {at:'his', pkg:'res', stamp:['ok','3 RDA'], back:true, h:'El visor muestra lo que antes se perdía', p:'Llegan los tres RDA: la consulta en La Ceiba, la urgencia en el hospital local y la hospitalización en la clínica, con el cambio de medicamento.', c:'rda', n:'Anexo Técnico 1, num. 5.2.2: retornar los RDA al prestador.'}];
+}
+const steps=()=>mode==='send'?SEND():ASK();
+
+function stationBodies(s,i){
+  const e=opts.err, send=mode==='send', at=s.at;
+  const B={his:'',ext:'',tra:'',emp:'',gw:'',api:'',min:''};
+  if(send){
+    const extracted=i>=1;
+    B.his=`<div class="note">${NOTE.map((l,k)=>`<div class="${extracted&&TYPES[type].gone.includes(k)?'gone':''}">${l}</div>`).join('')}</div>`;
+    if(i===1) B.ext=RAW.map((r,k)=>`<span class="tok" style="animation-delay:${k*110}ms">${r[0]}</span>`).join('');
+    if(i>=2) B.ext=`<span class="small">${RAW.length} datos extraídos</span>`;
+    if(i===2) B.tra=RAW.map((r,k)=>{const bad=e&&k===TYPES[type].errIdx; return `<span class="tok code ${bad?'err':''}" style="animation-delay:${k*140}ms">${bad?r[0]+' ✕':r[1]}<i>${bad?'sin código':r[2]}</i></span>`}).join('');
+    if(i>=3) B.tra=`<span class="small">${e?'1 dato sin código':'Todo traducido'}</span>`;
+    if(i>=3 && at!=='emp') B.emp=`<span class="small">RDA armado y firmado</span>`;
+    if(i>=4 && !(e&&i>=5)) B.gw=`<span class="mark ok">LLAVE OK</span>`;
+    if(i>=5) B.api= e?`<span class="mark bad">ERROR</span><span class="small">Diagnóstico sin código CIE-10</span>`:`<span class="mark ok">VÁLIDO</span><span class="small">Catálogos, paciente, RETHUS y REPS</span>`;
+    if(e&&i>=5) B.gw=`<span class="mark ok">LLAVE OK</span>`;
+    if(i===6 && !e) B.min=`<span class="small">Guardado en el repositorio</span><span class="small">Acuse: VIDA · EJEMPLO-7F3K</span>`;
+  } else {
+    B.his=i===0?`<span class="small">Visor de la clínica de referencia</span>`:(s.pkg==='res'?`<ul class="list"><li>Consulta externa · La Ceiba · 3 feb</li><li>Urgencias · hospital local · 20 feb</li><li>Hospitalización · clínica · 21 feb</li></ul>`:`<span class="small">Esperando respuesta</span>`);
+    const arr=steps();
+    arr.slice(1,i+1).forEach(x=>{ if(x.stamp && x.at!=='his') B[x.at]=`<span class="mark ${x.stamp[0]}">${x.stamp[1]}</span>`; });
+    if(arr[i].at==='min') B.min=`<span class="small">Índice de pacientes → historial de atenciones</span>`;
+  }
+  return B;
+}
+function pkgHTML(s){
+  if(!s.pkg) return '';
+  const st=s.stamp?`<span class="stamp ${s.stamp[0]}">${s.stamp[1]}</span>`:'';
+  if(s.pkg==='sobre') return `<div class="env">RDA<b>${TYPES[type].label}</b>${st}</div>`;
+  if(s.pkg==='req'){ const sc=SC[opts.sc]; return `<div class="env req"><b>Solicitud</b>${sc.ok===false?'«lo de doña Carmen»':'CC 0000000000'}<br>${sc.key?'con llave':'sin llave'}${st}</div>`;}
+  if(s.pkg==='res') return `<div class="env">3 RDA<b>de doña Carmen</b>${st}</div>`;
+}
+function place(s){
+  const pkg=$('#pkg'), line=$('#line');
+  if(!s.pkg){pkg.style.opacity=0;return}
+  pkg.innerHTML=pkgHTML(s); pkg.style.opacity=1;
+  const st=$(`.st[data-id="${s.at}"]`), lr=line.getBoundingClientRect(), r=st.getBoundingClientRect();
+  const narrow=matchMedia('(max-width:900px)').matches;
+  const x= narrow? r.right-lr.left-pkg.offsetWidth-22 : r.left-lr.left+(r.width-pkg.offsetWidth)/2;
+  const y= narrow? r.top-lr.top+8 : r.bottom-lr.top-pkg.offsetHeight-12;
+  pkg.style.transform=`translate(${x}px,${y}px)`;
+}
+function render(){
+  const arr=steps(); if(cur>arr.length-1) cur=arr.length-1; const s=arr[cur];
+  const B=stationBodies(s,cur); for(const k in B) $('#b-'+k).innerHTML=B[k];
+  $$('.st').forEach(el=>{ el.classList.toggle('cur',el.dataset.id===s.at);
+    const etl=['ext','tra','emp'].includes(el.dataset.id); el.classList.toggle('dim', mode==='ask'&&etl); });
+  $('#etlbar').classList.toggle('dimmed',mode==='ask');
+  $('#his-h').innerHTML= mode==='send'?`<small>${TYPES[type].place}</small>Historia clínica`:'<small>Clínica de referencia</small>Visor RDA';
+  $('#say-h').textContent=s.h; $('#say-p').textContent=s.p; $('#say-n').textContent=s.n;
+  const ek=TYPES[type].errIdx;
+  $('#say-x').innerHTML= s.table==='mx'? mxHTML() : s.table? `<table class="ba">${RAW.map((r,k)=>`<tr class="${opts.err&&k===ek?'err':''}"><td>${r[0]}</td><td>${opts.err&&k===ek?'Sin código posible':r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`:'';
+  if(s.take) $('#say-x').innerHTML+=TAKE;
+  $('#concept').innerHTML=CONCEPT[s.c]+(mode==='ask'?'<p class="alt" style="margin-top:10px">En la consulta el ETL no participa: por eso aparece apagado.</p>':'');
+  $('#dots').innerHTML=arr.map((_,k)=>`<button class="dot ${k<=cur?'on':''}" aria-label="Paso ${k+1}" data-k="${k}"></button>`).join('');
+  $$('#dots .dot').forEach(d=>d.onclick=()=>{cur=+d.dataset.k;render()});
+  $('#prev').disabled=cur===0; $('#next').disabled=cur===arr.length-1;
+  $('#b-his').style.paddingBottom=(s.at==='his'&&s.pkg)?'96px':'0';
+  requestAnimationFrame(()=>place(s));
+}
+function renderOpts(){
+  $('#opt').innerHTML= mode==='send'
+   ? `<span class="tlabel">Tipo de RDA</span>${Object.entries(TYPES).map(([k,t])=>`<label><input type="radio" name="ty" value="${k}" ${type===k?'checked':''}> ${t.label}</label>`).join('')}<label class="errl"><input type="checkbox" id="o-err" ${opts.err?'checked':''}> Simular un diagnóstico mal registrado</label>`
+   : SC.map((x,k)=>`<label><input type="radio" name="sc" value="${k}" ${opts.sc===k?'checked':''}> ${x.t}</label>`).join('');
+  if(mode==='send'){ $('#o-err').onchange=e=>{opts.err=e.target.checked;cur=0;render()};
+    $$('input[name="ty"]').forEach(r=>r.onchange=e=>{type=e.target.value;RAW=TYPES[type].raw;NOTE=TYPES[type].note;cur=0;render()}); }
+  else $$('input[name="sc"]').forEach(r=>r.onchange=e=>{opts.sc=+e.target.value;cur=0;render()});
+}
+function setMode(m){ mode=m; cur=0;
+  $('#m-send').setAttribute('aria-selected',m==='send'); $('#m-ask').setAttribute('aria-selected',m==='ask');
+  renderOpts(); render(); }
+$('#m-send').onclick=()=>setMode('send'); $('#m-ask').onclick=()=>setMode('ask');
+$('#next').onclick=()=>{cur++;render()}; $('#prev').onclick=()=>{cur--;render()};
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'&&!$('#next').disabled){cur++;render()} if(e.key==='ArrowLeft'&&!$('#prev').disabled){cur--;render()} });
+addEventListener('resize',()=>place(steps()[cur]));
+setMode('send');
+</script>
+
+</body>
+</html>
